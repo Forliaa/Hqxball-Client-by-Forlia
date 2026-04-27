@@ -1,0 +1,36 @@
+name: Build and Release Forlia Client
+
+# Sadece GitHub'da bir v1.0.1, v1.0.2 gibi "Tag" oluşturduğunda çalışır
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    # Hangi işletim sistemlerinde derleneceğini seçiyoruz
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+
+    steps:
+      - name: Kodları GitHub'dan Çek
+        uses: actions/checkout@v3
+
+      - name: Node.js Kur (Sürüm 18)
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Gerekli Paketleri Yükle (NPM Install)
+        run: npm install
+
+      - name: Electron Builder ile Derle ve GitHub Releases'a Yükle
+        uses: samuelmeuli/action-electron-builder@v1
+        with:
+          # GitHub'ın otomatik verdiği özel token sayesinde dosyaları yükler
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          
+          # Eğer Windows'daysa EXE, Mac'teyse DMG, Linux'taysa AppImage yapar
+          release: true
